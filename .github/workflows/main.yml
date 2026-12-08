@@ -30,9 +30,25 @@ jobs:
 
       - name: Compilar
         working-directory: work/ApkBox
-        run: gradle --no-daemon assembleDebug test
+        run: |
+          set +e
+          gradle --no-daemon assembleDebug test 2>&1 | tee build.log
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" != "0" ]; then
+            echo ""
+            echo "=============== ERROS DE COMPILACAO ==============="
+            grep -E -A3 "error:|FAILED|Execution failed" build.log | head -80
+            echo "=============== FIM DOS ERROS ==============="
+          fi
+          exit $CODE
 
       - uses: actions/upload-artifact@v4
         with:
           name: ApkBox-debug
           path: work/ApkBox/app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OlaMatrioska-teste
+          path: work/ApkBox/testapp/build/outputs/apk/debug/testapp-debug.apk
+          
